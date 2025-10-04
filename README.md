@@ -1,6 +1,11 @@
-# SANet: fast and dynamic style transfers 🧠
+<div align="center">
+  
+StyleNet: ML style transfers built for deployment 🧠
+-
+<div align="left">
 
-This is an efficient ONNX + Live implementation of [GlebSBrykin's SANET](https://github.com/GlebSBrykin/SANET). 
+### So, what's the problem with existing style transfers? 
 
-### What's the issue with the original? 
-- It's only available in PyTorch
+
+
+## Results!! 😎
