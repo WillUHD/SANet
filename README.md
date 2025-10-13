@@ -45,7 +45,7 @@ Here are some sample (albeit lower resolution) results on SHSID's campus using S
 
 <img width="730" height="664" alt="shsid__Starry" src="https://github.com/user-attachments/assets/a0b6386e-25a2-4aa1-8d9f-1d238e630f15" />
 
-> Longmen building in the style of Udnie
+> Longmen building in the style of Starry Night
 
 <img width="1000" height="667" alt="ztb__chicago_stylized_wave" src="https://github.com/user-attachments/assets/06f0ec2d-9545-4f08-b749-51e23a76025f" />
 
