@@ -41,19 +41,19 @@ Here are some sample (albeit lower resolution) results on SHSID's campus using S
 
 <img width="550" height="365" alt="SHSID_01__1" src="https://github.com/user-attachments/assets/71aecf4b-b991-44bb-acff-311e2a9cd31d" />
 
-> Shangzhong Rd front gate in the style of Rhone
+> Shangzhong Rd front gate in the style of Van Gogh's _Starry Night Over the Rhone_ (rhone.jpg)
 
 <img width="730" height="664" alt="shsid__Starry" src="https://github.com/user-attachments/assets/a0b6386e-25a2-4aa1-8d9f-1d238e630f15" />
 
-> Longmen building in the style of Starry Night
+> Longmen building in the style of Van Gogh's _Starry Night_ (starry.jpg)
 
 <img width="1000" height="667" alt="ztb__chicago_stylized_wave" src="https://github.com/user-attachments/assets/06f0ec2d-9545-4f08-b749-51e23a76025f" />
 
-> ZTB Zhentao building in the style of Wave
+> ZTB Zhentao building in the style of Hokusai's _The Great Wave_ (wave.jpg)
 
 <img width="1024" height="576" alt="XMT__design" src="https://github.com/user-attachments/assets/1807ae29-5b16-4694-be12-aa9cc75043b8" />
 
-> XMT Xianmian building in the style of Design
+> XMT Xianmian building in the style of Hillary White's _Caffe Terrace at Night_ (design.jpg) 
 
 # 
 
