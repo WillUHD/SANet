@@ -55,6 +55,17 @@ Here are some sample (albeit lower resolution) results on SHSID's campus using S
 
 > XMT Xianmian building in the style of Hillary White's _Caffe Terrace at Night_ (design.jpg) 
 
+### How to run? 
+- `cd` to folder
+- run `chmod +x ./download.sh` to make the download script runnable
+- run `./download.sh` to download the models (hack if you just need the resultant ONNX)
+- create a `venv` if not already, and install: `pip install -r req.txt`
+- the rest should be runnable !
+    - `run-prev.py`: Live webcam feed, hit space to start, get a grid preview of all the styles, click on desired style and generate. Progress bar is set to a fixed rate of 23 seconds (since the inference time is so predictable). Great for demos. 
+    - `run-capture.py`: Live webcam feed, hit space to generate. Argument `--style` dictates the style from `style/` folder. 
+    - `export-dyn.py`: The open source model export script. Essentially no different from SANet implementations, but hack if you want to
+    - The model is very straightforward, input `content` and `style` tensors to get `stylized` tensor out. 
+
 # 
 
 > for the [SHSID Data Science club](https://github.com/SHSID-Data-science-Club)
