@@ -30,7 +30,7 @@ StyleNet: ML style transfers built for deployment 🧠
 > - StyTR2 conducted with 512p resolution because 720p ran out of memory (took over 60GB)
 
 ### Efficiency benefits of this implementation
-- **First-hand ONNX support**: All other methods ran on PyTorch, which doesn't have as much EP support (only CUDA/MPS). ONNX has a lot more hardware accelerators, leading to much faster inferences in many cases (up to 20% speedup in my case using CoreML on ANE).
+- **First hand ONNX support**: All other methods ran on PyTorch, which doesn't have as much EP support (only CUDA/MPS). ONNX has a lot more hardware accelerators, leading to much faster inferences (up to 20% speedup in my case).
 - **Inherits SANet**: Unlike other implementations, SANet's algorihtm balances speed and quality and is much more deployment-friendly, producing high quality images using many hidden layers and isn't a RAM hog. (Note that a full graph in-memory is still required when using CoreML and that scales exponentially with pixel count.)
 - **Dynamic resolution and style**: SANet's algorithm is relatively simple and uses mature opsets like MaxPool2d and ReLU, making export to ONNX really simple, especially with the requirements of dynamic axes for variable resolution (pretrained models/head of VGG backprop inherently cannot be made dynamic due to their weird operations, based on past experimentation). 
 - **Deployment focus**: What results is a very fast running model that sometiems gets up to the quality of VGG images, all while taking a very predictable short time for equivalent resolutions. It's also very friendly to many hardware accelerators not just CUDA, like Dml/Azure/OpenVINO on AI Boost and CoreML on ANE. Due to SANet's nature of sampling the entire image (rather than traditional VGG's more "antialiasing" lookup), the patterns will be smaller, but that does not mean a reduction in output quality just a different style in my opinion.
@@ -57,5 +57,6 @@ Here are some sample (albeit lower resolution) results on SHSID's campus using S
 
 # 
 
-> for the [SHSID Data Science club](https://github.com/SHSID-Data-science-Club).
+> for the [SHSID Data Science club](https://github.com/SHSID-Data-science-Club)
+> 
 > willuhd
