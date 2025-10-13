@@ -6,6 +6,8 @@ StyleNet: ML style transfers built for deployment 🧠
 
 ### So, what's the problem with existing style transfers? 
 
+<div align="center">
+
 | Method             | inference | quality           | efficiency | architecture       | dynamic? | ONNX? |
 |--------------------|-----------|-------------------|------------|--------------------|----------|-------|
 | Pretrained style   | ~100x     | Shite filter 💩  | 💩💩       | Pretrained CNN     | ❌       | ❌   |
@@ -13,6 +15,8 @@ StyleNet: ML style transfers built for deployment 🧠
 | StyTR2             | 5x        | Low-res 🌉😎     | 😎         | Vision transformer | ✅       | ❌   |
 | SANet VGG          | 15x       | Painting 🎑🌌    | 🤩         | Fixed feature VGG  | ✅       | ❌   |
 | StyleNet 🧠        | 20x       | Painting 🌠🌃    | 🤩🤩       | SANet export       | ✅       | ✅   |
+
+<div align="left">
 
 > - Inference times on M2 CPU doing a 720p inference
 > - Efficiency is based on balancing inference time and output quality
