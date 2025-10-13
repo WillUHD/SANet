@@ -1,6 +1,6 @@
 <div align="center">
 
-StyleNet: ML style transfers built for deployment 🧠
+StyleNet: ML style transfers built for deployment
 -
 <div align="left">
 
@@ -17,11 +17,11 @@ StyleNet: ML style transfers built for deployment 🧠
 
 | Method             | how fast? | how good?         | RAM usage?  | efficiency | architecture       | dynamic? | ONNX? |
 |--------------------|-----------|-------------------|-------------|------------|--------------------|----------|-------|
-| Pretrained style   | ~100x     | Shite  💩         | 0.9GB        | 💩💩       | Pretrained CNN     | ❌       | ❌   |
+| Pretrained style   | ~100x     | Shite 💩          | 0.9GB       | 💩💩       | Pretrained CNN    | ❌       | ❌   |
 | Traditional VGG    | 1x        | Real art 🖼️🤩    | 17GB        | 💩         | Backprop CNN       | ✅       | ❌   |
 | StyTR2             | 5x        | Low-res 🌉😎     | 60GB+ (OOM) | 😎         | Vision transformer | ✅       | ❌   |
 | SANet VGG          | 15x       | Painting 🎑🌌    | 2.7GB       | 🤩         | Fixed feature VGG  | ✅       | ❌   |
-| **StyleNet 🧠**   | **20x**    | **Painting** 🌠🌃| 2.4GB       | 🤩🤩      | **Custom SANet**   | ✅       | ✅   |
+| **StyleNet 🧠**   | **20x**    | **Painting** 🌠🌃| **2.4GB**   | 🤩🤩      | **Exported SANet**  | ✅       | ✅   |
 
 <div align="left">
 
