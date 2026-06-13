@@ -1,5 +1,5 @@
 # run a camera demo!!
-# last modified oct 4 2025 by willuhd (github.com/willuhd)
+# last modified jun 13 2026 by willuhd (github.com/willuhd)
 
 import argparse
 import onnxruntime as ort
@@ -11,7 +11,6 @@ import torchvision.transforms.functional as F
 import os
 from datetime import datetime
 
-# extends the frame without distort
 def preprocess_letterbox(frame, target_dims: tuple):
     target_w, target_h = target_dims
     frame_h, frame_w, _ = frame.shape
@@ -27,15 +26,6 @@ def preprocess_letterbox(frame, target_dims: tuple):
     crop_info = (top_pad, left_pad, new_h, new_w)
     return tensor.unsqueeze(0), crop_info
 
-# using distort to fit dimensions
-def preprocess_stretch(frame, target_dims: tuple):
-    target_w, target_h = target_dims
-    resized_frame = cv2.resize(frame, (target_w, target_h), interpolation=cv2.INTER_AREA)
-    frame_rgb = cv2.cvtColor(resized_frame, cv2.COLOR_BGR2RGB)
-    tensor = F.to_tensor(frame_rgb)
-    return tensor.unsqueeze(0), None 
-
-# crop it back
 def postprocess_letterbox(tensor, crop_info: tuple, original_dims: tuple, brightness=0):
     top_pad, left_pad, new_h, new_w = crop_info
     original_w, original_h = original_dims
@@ -47,18 +37,6 @@ def postprocess_letterbox(tensor, crop_info: tuple, original_dims: tuple, bright
     final_bgr = cv2.cvtColor(final_rgb, cv2.COLOR_RGB2BGR)
     return apply_brightness(final_bgr, brightness)
 
-# stretch it back
-def postprocess_stretch(tensor, original_dims: tuple, brightness=0):
-    original_w, original_h = original_dims
-    tensor = tensor.squeeze(0).clamp(0, 1)
-    image_np = np.transpose(tensor.cpu().numpy(), (1, 2, 0))
-    image_rgb = (image_np * 255).astype(np.uint8)
-    final_rgb = cv2.resize(image_rgb, (original_w, original_h), interpolation=cv2.INTER_LANCZOS4)
-    final_bgr = cv2.cvtColor(final_rgb, cv2.COLOR_RGB2BGR)
-    return apply_brightness(final_bgr, brightness)
-
-# some styles are too dark and results in a weird dark image
-# so I added brightness adjust to make it brighter 
 def apply_brightness(bgr_image, brightness_change: int):
     if brightness_change != 0:
         hsv = cv2.cvtColor(bgr_image, cv2.COLOR_BGR2HSV)
@@ -74,23 +52,28 @@ def main(args):
     os.makedirs(save_dir, exist_ok=True)
 
     print(f"Loading {args.model}")
+    sess_opts = ort.SessionOptions()
+    sess_opts.add_free_dimension_override_by_name('batch_size', 1)
+    sess_opts.add_free_dimension_override_by_name('height', MODEL_DIMS[1])
+    sess_opts.add_free_dimension_override_by_name('width', MODEL_DIMS[0])
+
     providers = [
-        # 'CoreMLExecutionProvider',
-        'CPUExecutionProvider']
-    session = ort.InferenceSession(args.model, providers=providers)
+        ('CoreMLExecutionProvider', {
+            'ModelFormat': 'MLProgram',
+            'MLComputeUnits': 'ALL',
+        }),
+        'CPUExecutionProvider',
+    ]
+    session = ort.InferenceSession(args.model, sess_options=sess_opts, providers=providers)
 
     print(f"provider: {session.get_providers()[0]}")
-    print(f"input size: {MODEL_DIMS[0]}x{MODEL_DIMS[1]}")
-    print(f"method: '{args.method}'")
+    print(f"inference size: {MODEL_DIMS[0]}x{MODEL_DIMS[1]}")
 
     print(f"processing: {args.style}")
     try:
         style_image_cv = cv2.imread(args.style)
         if style_image_cv is None: raise FileNotFoundError(f"Could not read: {args.style}")
-        if args.method == 'letterbox':
-            style_tensor, _ = preprocess_letterbox(style_image_cv, MODEL_DIMS)
-        else: style_tensor, _ = preprocess_stretch(style_image_cv, MODEL_DIMS)
-            
+        style_tensor, _ = preprocess_letterbox(style_image_cv, MODEL_DIMS)
     except Exception as e:
         print(f"Error: {e}")
         return
@@ -99,6 +82,7 @@ def main(args):
     if not cap.isOpened():
         print("Can't open webcam")
         return
+    cap.set(cv2.CAP_PROP_FPS, 30)
         
     cv2.namedWindow('StyleNet', cv2.WINDOW_NORMAL)
     is_frozen = False
@@ -118,20 +102,17 @@ def main(args):
         if key == ord('q') or key == 27: break
         elif key == ord(' '):
 
-            # freez ecamera, place text, and do inference
             is_frozen = not is_frozen
             if is_frozen:
                 print(f"\n[{datetime.now().strftime('%H:%M:%S')}] running inference...")
                 frozen_frame = last_live_frame.copy()
-                original_dims = (frozen_frame.shape[1], frozen_frame.shape[0]) # W, H
+                original_dims = (frozen_frame.shape[1], frozen_frame.shape[0])
 
                 cv2.putText(frozen_frame, "Stylizing...", (20, 50), cv2.FONT_HERSHEY_DUPLEX, 1, (0, 255, 255), 1)
                 cv2.imshow('StyleNet', frozen_frame)
                 cv2.waitKey(1)
 
-                if args.method == 'letterbox':
-                    content_tensor, crop_info = preprocess_letterbox(last_live_frame, MODEL_DIMS)
-                else: content_tensor, crop_info = preprocess_stretch(last_live_frame, MODEL_DIMS)
+                content_tensor, crop_info = preprocess_letterbox(last_live_frame, MODEL_DIMS)
 
                 input_feed = {'content': content_tensor.numpy(), 'style': style_tensor.numpy()}
 
@@ -140,10 +121,7 @@ def main(args):
                 end_time = time.time()
                 print(f"completed in {end_time - start_time:.4f}s")
                 
-                # idk if python has switch statements or not and its late but this works
-                if args.method == 'letterbox':
-                    stylized_bgr = postprocess_letterbox(torch.from_numpy(output_np), crop_info, original_dims, args.brightness)
-                else: stylized_bgr = postprocess_stretch(torch.from_numpy(output_np), original_dims, args.brightness)
+                stylized_bgr = postprocess_letterbox(torch.from_numpy(output_np), crop_info, original_dims, args.brightness)
 
                 display_frame = stylized_bgr
 
@@ -165,14 +143,17 @@ def main(args):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description="StyleNet Webcam")
     parser.add_argument('--style', type=str, required=True, help='style image')
-    parser.add_argument('--model', type=str, default='StyleNet.onnx', help='StyleNet ONNX model')
-    parser.add_argument('--inference-width', type=int, default=1280, help='width of model')
-    parser.add_argument('--inference-height', type=int, default=720, help='height of model')
-    parser.add_argument('--method', type=str, choices=['letterbox', 'stretch'], default='letterbox', 
-                        help="Preprocess method: \n" \
-                        "Letterbox = image padding -> inference -> crop output back \n" \
-                        "Stretch = image stretch -> inference -> stretch output back ")
+    parser.add_argument('--model', type=str, default='stylenet.onnx', help='StyleNet ONNX model')
+    parser.add_argument('--resolution', type=str, default=None,
+                        help='inference resolution WxH (e.g. 1920x1088, 1280x720). Overrides --inference-width/height.')
+    parser.add_argument('--inference-width', type=int, default=1280, help='width of model (ignored if --resolution set)')
+    parser.add_argument('--inference-height', type=int, default=720, help='height of model (ignored if --resolution set)')
     parser.add_argument('--brightness', type=int, default=15, help='0 = no brightness change')
     args = parser.parse_args()
+
+    if args.resolution:
+        w, h = map(int, args.resolution.lower().split('x'))
+        args.inference_width = w
+        args.inference_height = h
+
     main(args)
-    
