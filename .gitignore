@@ -17,3 +17,9 @@ Network Trash Folder
 Temporary Items
 .apdisk
 *.icloud
+
+# Python environments
+.venv
+
+# StyleNet specific
+runs
